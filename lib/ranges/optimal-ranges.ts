@@ -1274,6 +1274,8 @@ export const OPTIMAL_RANGES: Record<string, MarkerRange> = {
       "LDL Cholesterol Calc",
       "LDL, Calculated",
       "LDL-C",
+      "LDL-CHOLESTEROL",
+      "LDL-Cholesterol",
       "LOW DENSITY LIPOPROTEIN CHOLESTEROL",
       "Low Density Lipoprotein Cholesterol",
       "ldl",

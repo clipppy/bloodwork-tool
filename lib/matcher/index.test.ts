@@ -49,6 +49,58 @@ expectMatch("T4 (THYROXINE), TOTAL", "T4 Total");
 expectMatch("T4 (Thyroxine)", "T4 Total");
 expectMatch("T4, Total", "T4 Total");
 
+// ----- LDL-CHOLESTEROL alias (Quest Lab Services Manager layout) -----
+// Quest prints LDL as "LDL-CHOLESTEROL (13457-7)". The hyphenated name must
+// resolve to the LDL record with and without the trailing LOINC code, and as an
+// alias hit rather than a fuzzy one.
+const LDL_CANONICAL = "LDL (Low Density Lipoprotein Cholesterol)";
+
+function expectLdlAlias(rawName: string, confidence: "exact" | "normalized") {
+  const [m] = matchMarkers([mk(rawName)]);
+  try {
+    assert.equal(m.matchStatus, "matched");
+    assert.equal(m.canonicalName, LDL_CANONICAL);
+    assert.equal(m.matchConfidence, confidence);
+    assert.deepEqual(m.optimalRange, { min: null, max: 100, unit: "mg/dL" });
+    passed++;
+  } catch {
+    failures.push(
+      `  ✗ ${JSON.stringify(rawName)}\n` +
+        `      expected matched (${confidence}) → ${JSON.stringify(LDL_CANONICAL)} with optimal <=100\n` +
+        `      got      ${m.matchStatus} (${m.matchConfidence}) → ${JSON.stringify(m.canonicalName)} ` +
+        `optimal=${JSON.stringify(m.optimalRange)}`,
+    );
+  }
+}
+
+expectLdlAlias("LDL-CHOLESTEROL", "exact");
+expectLdlAlias("LDL-Cholesterol", "exact");
+expectLdlAlias("LDL-CHOLESTEROL (13457-7)", "normalized");
+expectLdlAlias("LDL-Cholesterol (13457-7)", "normalized");
+
+// VLDL is a different lipoprotein with no dictionary record. It must stay
+// unmatched and must never resolve to the LDL record.
+function expectNotLdl(rawName: string) {
+  const [m] = matchMarkers([mk(rawName)]);
+  try {
+    assert.equal(m.matchStatus, "unmatched");
+    assert.notEqual(m.canonicalName, LDL_CANONICAL);
+    assert.equal(m.optimalRange, null);
+    passed++;
+  } catch {
+    failures.push(
+      `  ✗ ${JSON.stringify(rawName)}\n` +
+        `      expected unmatched (never LDL)\n` +
+        `      got      ${m.matchStatus} → ${JSON.stringify(m.canonicalName)}`,
+    );
+  }
+}
+
+expectNotLdl("VLDL Cholesterol Cal");
+expectNotLdl("VLDL Cholesterol");
+expectNotLdl("VLDL CHOLESTEROL");
+expectNotLdl("VLDL");
+
 // ----- Post-match de-dupe (AMH renders twice on Function reports) -----
 // The body and appendix print the wrapped name differently, so the rawName-keyed
 // body/appendix collapse misses them and both map to canonical AMH.
