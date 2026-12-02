@@ -72,6 +72,7 @@ const ALIAS_TABLE: Array<{ alias: string; normalized: string; rec: MarkerRange }
 const NO_FUZZY_MATCH: ReadonlySet<string> = new Set([
   "vldl cholesterol cal",
   "vldl cholesterol",
+  "vldl-cholesterol",
   "vldl",
 ]);
 
@@ -139,8 +140,9 @@ function resolveCandidates(rawName: string): {
   // 2b. Names with NO dictionary record that sit within fuzzy distance of an
   //     unrelated marker resolve as unmatched instead. Labcorp's "VLDL
   //     Cholesterol Cal" is two edits from "LDL Cholesterol Calc" and was
-  //     charting as a second LDL row. Add a dictionary record to start
-  //     matching a listed name.
+  //     charting as a second LDL row, and the hyphenated
+  //     "VLDL-CHOLESTEROL" is one edit from the "LDL-CHOLESTEROL" alias. Add a
+  //     dictionary record to start matching a listed name.
   if (NO_FUZZY_MATCH.has(normalized)) {
     return { candidates: [], triedFuzzy: false };
   }

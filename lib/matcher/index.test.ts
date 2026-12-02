@@ -100,6 +100,11 @@ expectNotLdl("VLDL Cholesterol Cal");
 expectNotLdl("VLDL Cholesterol");
 expectNotLdl("VLDL CHOLESTEROL");
 expectNotLdl("VLDL");
+// Hyphenated form: one edit from the "LDL-CHOLESTEROL" alias, so it needs its
+// own NO_FUZZY_MATCH entry. Checked with and without a trailing LOINC code.
+expectNotLdl("VLDL-CHOLESTEROL");
+expectNotLdl("VLDL-Cholesterol");
+expectNotLdl("VLDL-CHOLESTEROL (13458-5)");
 
 // ----- Post-match de-dupe (AMH renders twice on Function reports) -----
 // The body and appendix print the wrapped name differently, so the rawName-keyed
